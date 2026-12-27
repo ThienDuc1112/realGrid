@@ -1,0 +1,16 @@
+.learning .lab-panel {background:var(--paper);border:1px solid var(--line);border-radius:12px;min-width:0;padding:16px}
+.learning .ant-space {margin:10px 0}
+.learning a {color:var(--accent);text-decoration:none}
+.learning h2 {font-size:21px}
+.lessons,.playground {display:grid;gap:14px;align-items:start;margin-top:16px}
+.lessons {grid-template-columns:265px minmax(0,1fr)}
+.playground {grid-template-columns:270px minmax(0,1.5fr) minmax(260px,1fr)}
+.lesson-list,.controls {max-height:68vh;overflow:auto}
+.lesson-list a {display:block;padding:9px;font-weight:500;color:var(--ink)}
+.lesson-list small {float:right;color:var(--accent)}
+.lesson-list [aria-current],.lesson-list a:hover {background:var(--soft);border-radius:6px}
+.controls > div {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.controls .ant-select {width:140px}
+.learning pre {white-space:pre;overflow:auto;max-height:59vh;background:#102137;color:#cff4e9;padding:16px;border-radius:10px;font:13px/1.6 Consolas,monospace}
+@media(max-width:1220px){.playground {grid-template-columns:260px minmax(0,1fr)}.playground > section:last-child{grid-column:1/-1}}
+@media(max-width:800px){.lessons,.playground {grid-template-columns:1fr}.lesson-list,.controls {max-height:185px}}

@@ -1,0 +1,6 @@
+.orders .ant-space {margin-bottom:14px}
+.orders .ant-pagination {margin:12px 0}
+.orders [aria-label="Danh sách đơn"],.orders [aria-label="Chi tiết đơn"] {height:32vh!important;min-height:215px!important}
+.orders .order-editor {background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:16px}
+.orders h2 {margin:0 0 12px}
+.rg-root .order-pending {color:#8a4703;background:#fff0d5}

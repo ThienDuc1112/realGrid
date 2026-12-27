@@ -1,0 +1,56 @@
+import {test,expect} from '@playwright/test'
+import {readFile} from 'node:fs/promises'
+import JSZip from 'jszip'
+
+test('dashboard metrics and drill-down',async ({page,request})=>{
+  await page.goto('/dashboard')
+  const stats=await (await request.get('http://127.0.0.1:18080/api/dashboard')).json()
+  await expect(page.locator('.overview-cards a')).toHaveCount(7)
+  await page.getByRole('link',{name:/Tồn thấp/}).click()
+  await expect(page.locator('strong').first()).toHaveText(String(stats.lowStock))
+  await page.goBack()
+  await page.getByRole('link',{name:/Đơn chờ/}).click()
+  await expect(page).toHaveURL(/status=PENDING/)
+})
+
+test('employee layout, customer selection and department grouping',async ({page},info)=>{
+  test.skip(!info.config.metadata.licensed)
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.name))
+  await page.goto('/employees')
+  const host = page.getByLabel('RealGrid Nhân viên')
+  await expect(host.locator('.rg-root')).toBeVisible()
+  await host.evaluate(n=>n.testGrid.grid.setColumnProperty('salary','width',245))
+  await page.getByText('Lưu bố cục').click()
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('lab.employees.layout.v1')).find(c=>c.column==='salary').width)).toBe(245)
+  await page.reload()
+  await expect(host.locator('.rg-root')).toBeVisible()
+  expect(await host.evaluate(n=>n.testGrid.grid.columnByName('salary').width)).toBe(245)
+  await page.getByText('Đặt lại cột').click()
+  expect(await host.evaluate(n=>n.testGrid.grid.columnByName('salary').width)).toBe(150)
+  await page.getByRole('link',{name:'Khách hàng'}).click()
+  const customers=page.getByLabel('RealGrid Khách hàng')
+  await expect(customers.locator('.rg-root')).toBeVisible()
+  await page.getByPlaceholder('Tìm trong trang').fill('KH-2')
+  await page.getByText('Tìm tiếp').click()
+  await expect(page.getByText('Sửa #2',{exact:true})).toBeVisible()
+  await customers.evaluate(n=>{
+    const grid = n.testGrid.grid
+    grid.checkRow(1,true,false,true)
+    grid.checkRow(3,true,false,true)
+  })
+  const download=page.waitForEvent('download',{timeout:10000})
+  await page.getByText('Excel · Khách đã chọn').click()
+  const zip=await JSZip.loadAsync(await readFile(await (await download).path()))
+  const xml=(await Promise.all(zip.file(/xl\/.*xml$/).map(f=>f.async('string')))).join('')
+  expect(xml).toContain('KH-2')
+  expect(xml).toContain('KH-4')
+  expect(xml).not.toContain('KH-1')
+  await page.getByRole('link',{name:'Tài chính'}).click()
+  const finance=page.getByLabel('RealGrid Tài chính')
+  await expect(finance.locator('.rg-root')).toBeVisible()
+  await page.getByText('Không nhóm',{exact:true}).click()
+  await page.getByText('Phòng ban → Nhóm',{exact:true}).click()
+  await expect.poll(()=>finance.evaluate(n=>n.testGrid.grid.getItemCount())).toBeGreaterThan(50)
+  expect(errors).toEqual([])
+})

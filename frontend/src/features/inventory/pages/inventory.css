@@ -1,0 +1,4 @@
+.stock > .ant-space {display:flex;margin-bottom:14px}
+.stock .ant-pagination {margin-top:18px}
+.rg-root .stock-invalid {background:#ffe1e0;color:#982323}
+.rg-root .stock-low {background:#fff2ca;color:#865009}

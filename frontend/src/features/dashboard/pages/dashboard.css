@@ -1,0 +1,16 @@
+.overview-cards,.graphs {display:grid;gap:14px;margin-bottom:16px}
+.overview-cards {grid-template-columns:repeat(4,minmax(0,1fr))}
+.overview-cards a:first-child {background:#135b56;color:white;grid-column:span 2}
+.overview a {color:var(--ink);text-decoration:none;font-weight:600}
+.overview a:hover {box-shadow:0 0 0 2px var(--accent)}
+.overview strong {display:block;font-size:23px;margin-top:8px;font-variant-numeric:tabular-nums}
+.graphs {grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr))}
+.overview .bar {display:grid;grid-template-columns:100px minmax(12px,1fr) 112px;align-items:center;gap:10px;font-size:12px;margin-top:7px;font-variant-numeric:tabular-nums}
+.overview .bar span:last-child {text-align:right}
+.graphs section:nth-child(n+2) .bar {grid-template-columns:110px minmax(12px,1fr) 70px}
+.overview .bar > div {background:var(--soft);border-radius:5px;overflow:hidden}
+.overview .bar i {display:block;background:var(--accent);height:9px}
+.graphs section:nth-child(even) i {background:#5082c9}
+.overview [aria-label="Giao dịch gần đây"] {margin-top:12px;height:290px!important}
+@media(max-width:780px){.overview-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.overview strong{font-size:19px}}
+@media(max-width:350px){.overview .bar {grid-template-columns:58px 1fr 100px}}

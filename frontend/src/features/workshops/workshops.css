@@ -1,0 +1,28 @@
+.workshop {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.workshop>p {margin:0}
+.ws-card {background:var(--paper);padding:18px;border:1px solid var(--line);border-radius:12px}
+.ws-intro {line-height:1.65;margin-bottom:16px}
+.ws-intro strong {color:var(--accent);margin-right:10px}
+.ws-tables:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin:16px 0}
+.ws-grid {height:clamp(340px,48vh,520px);min-width:0}
+.ws-tables h3 {margin:0 0 10px}
+.ws-message {color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+.workshop pre {background:#102137;color:#dcecff;max-height:460px;overflow:auto;padding:16px;border-radius:8px;tab-size:2}
+.workshop a {color:var(--accent)}
+.workshop .rg-root .ws-short {background:#ffe7d7;color:#8d2f05}
+@media(min-width:1200px){.ws-tables.ws-pair {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.ws-card{padding:10px}.workshop .ant-btn{white-space:normal;height:auto;min-height:32px}}
+.workshop .ws-grid {position:relative;overflow:hidden}
+.ws-handle {position:absolute;width:13px;height:13px;background:#007969;border:2px solid white;z-index:8;padding:0;cursor:crosshair;touch-action:none}
+.ws-events {margin:0;max-height:235px;overflow:auto;list-style:none;padding:10px 14px;background:var(--soft);font:13px/1.8 Consolas,monospace}
+.workshop .rg-root .ws-match {color:#005f45;background:#d4f8e8}
+.workshop .rg-root .ws-weekend {color:#844221;background:#ffe7d6;text-align:center}
+.ws-file {padding:4px 9px;border-radius:6px;color:#103c63;background:#dbedff;font-weight:600}
+.ws-inspector .ws-message::before {content:"Nhật ký sự kiện";display:block;margin-bottom:8px;font-weight:700}
+.ws-inspector .ws-message {overflow-wrap:anywhere;min-width:0}
+@media(min-width:1200px){
+  .ws-inspector {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:18px}
+  .ws-inspector>.ws-intro,.ws-inspector>.ant-space {grid-column:1/-1}
+  .ws-inspector .ws-message {margin-top:16px}
+  .ws-inspector .ws-events {max-height:clamp(310px,44vh,480px)}
+}

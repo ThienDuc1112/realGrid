@@ -1,0 +1,35 @@
+{
+  "name": "realgrid-enterprise-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5",
+    "antd": "^5",
+    "axios": "^1",
+    "dayjs": "^1",
+    "jszip": "^3.10.2",
+    "lucide-react": "^0.468.0",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-hook-form": "^7",
+    "react-router-dom": "^7",
+    "realgrid": "2.10.3",
+    "zod": "^4",
+    "zustand": "^5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16",
+    "@vitejs/plugin-react": "^4",
+    "jsdom": "^26",
+    "vite": "^6",
+    "vitest": "^3"
+  }
+}
