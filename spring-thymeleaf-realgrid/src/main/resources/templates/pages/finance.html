@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::#page-body}, ~{::#page-scripts})}">
+<body>
+<div id="page-body">
+    <div class="page-header">
+        <div class="page-title-group">
+            <h1>Báo cáo Tài chính</h1>
+            <p class="page-subtitle">Nhóm nhiều cấp (Multi-level Row Grouping), tổng cộng theo từng nhóm (Group Footer &amp; Footer), cảnh báo số âm.</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn" id="btn-export-finance">Xuất Excel</button>
+            <button type="button" class="btn btn-primary" id="btn-add-tx">+ Ghi nhận giao dịch</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <input type="search" class="input" id="fin-keyword" placeholder="Tìm nhóm (Bán hàng, Dịch vụ…)" style="width:210px;">
+            <select class="select" id="fin-department">
+                <option value="">Tất cả phòng ban</option>
+                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}">Dept</option>
+            </select>
+            <input type="date" class="input" id="fin-from" aria-label="Từ ngày">
+            <input type="date" class="input" id="fin-to" aria-label="Đến ngày">
+            <button type="button" class="btn" id="btn-fin-search">Lọc</button>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" data-fin-group="">Không nhóm</button>
+            <button type="button" class="btn btn-sm" data-fin-group="department">Phòng ban</button>
+            <button type="button" class="btn btn-sm" data-fin-group="category">Nhóm GD</button>
+            <button type="button" class="btn btn-sm active-chip" data-fin-group="department,category">Phòng ban → Nhóm</button>
+        </div>
+    </div>
+
+    <section class="grid-card">
+        <div class="grid-meta-bar">
+            <span id="fin-meta">Đang tải giao dịch…</span>
+            <span>Các số âm (lỗ / ròng âm) tự động tô đỏ nổi bật</span>
+        </div>
+        <div id="finance-grid" class="grid-host" aria-label="Bảng giao dịch tài chính"></div>
+        <div class="grid-footer-bar">
+            <span>Nhấp đúp vào dòng để chỉnh sửa</span>
+            <div class="pagination" id="fin-pagination"></div>
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="finance-modal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="finance-modal-title">Ghi nhận giao dịch</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-modal-close="finance-modal">✕</button>
+            </div>
+            <form id="finance-form" novalidate>
+                <div class="modal-body">
+                    <div class="alert alert-danger form-error-summary" style="display:none;"></div>
+                    <input type="hidden" name="id">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Ngày giao dịch *</label>
+                            <input name="transactionDate" type="date" class="input" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Phòng ban *</label>
+                            <select name="departmentId" class="select" required>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}">Dept</option>
+                            </select>
+                        </div>
+                        <div class="form-field full">
+                            <label>Nhóm giao dịch *</label>
+                            <input name="category" class="input" list="fin-cat-list" value="Bán hàng" required>
+                            <datalist id="fin-cat-list">
+                                <option value="Bán hàng"></option>
+                                <option value="Dịch vụ"></option>
+                                <option value="Bảo trì"></option>
+                            </datalist>
+                        </div>
+                        <div class="form-field">
+                            <label>Doanh thu (₫) *</label>
+                            <input name="revenue" type="number" min="0" step="10000" class="input" value="0" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Chi phí (₫) *</label>
+                            <input name="expense" type="number" min="0" step="10000" class="input" value="0" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Thuế (₫) *</label>
+                            <input name="tax" type="number" min="0" step="10000" class="input" value="0" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="btn-delete-tx" style="margin-right:auto;display:none;">Xóa</button>
+                    <button type="button" class="btn" data-modal-close="finance-modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu giao dịch</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="page-scripts">
+    <script th:src="@{/js/pages/finance.js}"></script>
+</div>
+</body>
+</html>

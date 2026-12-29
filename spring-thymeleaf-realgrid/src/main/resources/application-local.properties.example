@@ -1,0 +1,11 @@
+# Sao chép file này thành application-local.properties (đã nằm trong .gitignore)
+# và chạy ứng dụng với --spring.profiles.active=local
+
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
+
+# Dán RealGrid2 license key hợp lệ cho localhost/127.0.0.1 (không commit!)
+app.realgrid.license=
+
+# Tùy chọn profile dữ liệu mẫu khi database trống: SMALL | MEDIUM | LARGE
+app.seed.profile=MEDIUM

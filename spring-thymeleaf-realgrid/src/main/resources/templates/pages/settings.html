@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::#page-body}, ~{::#page-scripts})}">
+<body>
+<div id="page-body">
+    <div class="page-header">
+        <div class="page-title-group">
+            <h1>Cài đặt hệ thống</h1>
+            <p class="page-subtitle">Tùy biến giao diện, skin RealGrid2, mật độ hiển thị và kiểm tra trạng thái cấu hình license.</p>
+        </div>
+    </div>
+
+    <div class="settings-grid">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Giao diện &amp; RealGrid2 Skin</h2>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="form-field">
+                    <label for="set-theme">Chế độ màu ứng dụng</label>
+                    <select id="set-theme" class="select">
+                        <option value="light">Sáng (Light Mode)</option>
+                        <option value="dark">Tối (Dark Mode)</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="set-skin">RealGrid2 CSS Skin (7 skins offline đi kèm)</label>
+                    <select id="set-skin" class="select">
+                        <option th:each="s : ${appConfig.availableSkins}" th:value="${s.id}" th:text="${s.label}">Skin</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="set-row-height">Mật độ dòng (Row Height)</label>
+                    <select id="set-row-height" class="select">
+                        <option value="28">Compact (28px)</option>
+                        <option value="34">Standard (34px)</option>
+                        <option value="42">Comfortable (42px)</option>
+                    </select>
+                </div>
+                <div style="display:flex;gap:8px;justify-content:flex-end;">
+                    <button type="button" class="btn" id="btn-settings-reset">Khôi phục mặc định</button>
+                    <button type="button" class="btn btn-primary" id="btn-settings-save">Lưu cấu hình</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Trạng thái RealGrid2 License</h2>
+                <span class="badge" th:classappend="${licenseConfigured} ? ' badge-success' : ' badge-warning'"
+                      th:text="${licenseConfigured} ? 'Đã cấu hình' : 'Chưa cấu hình'">Status</span>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:12px;">
+                <p style="margin:0;color:var(--text-secondary);font-size:13px;" th:if="${licenseConfigured}">
+                    Hệ thống đã nhận key từ biến môi trường <code>REALGRID_LICENSE</code> hoặc <code>application-local.properties</code>.
+                </p>
+                <p style="margin:0;color:var(--text-secondary);font-size:13px;" th:unless="${licenseConfigured}">
+                    Hiện chưa tìm thấy license key hợp lệ. Các trang vẫn hoạt động đầy đủ với bảng HTML dự phòng để bạn thao tác CRUD trước khi gắn key.
+                </p>
+                <div class="code-block">$env:REALGRID_LICENSE="your-valid-realgrid-key"
+mvn spring-boot:run -Dspring-boot.run.profiles=local</div>
+                <p style="margin:0;font-size:12.5px;color:var(--text-muted);">
+                    Hoặc tạo file <code>src/main/resources/application-local.properties</code> (đã gitignore) và đặt <code>app.realgrid.license=...</code>.
+                </p>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Thông tin kỹ thuật &amp; Dữ liệu</h2>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:10px;font-size:13px;">
+                <div><strong>Stack:</strong> Spring Boot 3.5.15 · Java 21 · Thymeleaf · MyBatis 3.0.5 · RealGrid 2.10.3 · H2</div>
+                <div><strong>Seed Profile:</strong> <span class="badge badge-info" th:text="${seedProfile}">MEDIUM</span></div>
+                <div><strong>H2 Console:</strong>
+                    <a th:if="${appConfig.h2ConsoleEnabled}" href="/h2-console" target="_blank">Mở /h2-console ↗</a>
+                    <span th:unless="${appConfig.h2ConsoleEnabled}" style="color:var(--text-muted);">Tắt (bật bằng profile <code>local</code>)</span>
+                </div>
+                <div><strong>Assets Offline:</strong> <code>/vendor/realgrid/main.js</code>, <code>jszip.min.js</code>, 7 CSS skins</div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div id="page-scripts">
+    <script th:src="@{/js/pages/settings.js}"></script>
+</div>
+</body>
+</html>

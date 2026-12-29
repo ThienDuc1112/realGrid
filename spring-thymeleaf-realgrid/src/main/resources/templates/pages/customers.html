@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::#page-body}, ~{::#page-scripts})}">
+<body>
+<div id="page-body">
+    <div class="page-header">
+        <div class="page-title-group">
+            <h1>Quản lý Khách hàng</h1>
+            <p class="page-subtitle">CheckBar chọn nhiều dòng, Context Menu (Sao chép ô / Sửa khách hàng), Column Filter theo hạng &amp; Xuất Excel.</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn" id="btn-export-checked">Xuất dòng đã chọn</button>
+            <button type="button" class="btn" id="btn-export-customers">Xuất toàn bộ trang</button>
+            <button type="button" class="btn btn-primary" id="btn-add-customer">+ Thêm khách hàng</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <input type="search" class="input" id="cust-keyword" placeholder="Tìm mã, tên, email…" style="width:230px;">
+            <input type="text" class="input" id="cust-country" placeholder="Quốc gia (Vietnam/Korea)" style="width:180px;">
+            <select class="select" id="cust-loyalty">
+                <option value="">Tất cả hạng</option>
+                <option value="Gold">Gold</option>
+                <option value="Silver">Silver</option>
+            </select>
+            <button type="button" class="btn" id="btn-cust-search">Tìm</button>
+            <button type="button" class="btn btn-ghost" id="btn-cust-reset">Đặt lại</button>
+        </div>
+    </div>
+
+    <section class="grid-card">
+        <div class="grid-meta-bar">
+            <span id="cust-meta">Đang tải…</span>
+            <span>Nhấp chuột phải trên ô để mở Context Menu</span>
+        </div>
+        <div id="customers-grid" class="grid-host" aria-label="Bảng khách hàng"></div>
+        <div class="grid-footer-bar">
+            <span id="cust-check-info">Đã chọn 0 dòng</span>
+            <div class="pagination" id="cust-pagination"></div>
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="customer-modal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="customer-modal-title">Thêm khách hàng</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-modal-close="customer-modal">✕</button>
+            </div>
+            <form id="customer-form" novalidate>
+                <div class="modal-body">
+                    <div class="alert alert-danger form-error-summary" style="display:none;"></div>
+                    <input type="hidden" name="id">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Mã khách hàng *</label>
+                            <input name="customerCode" class="input" required placeholder="KH-9901">
+                            <span class="field-error" data-error-for="customerCode"></span>
+                        </div>
+                        <div class="form-field">
+                            <label>Họ tên / Tên đơn vị *</label>
+                            <input name="customerName" class="input" required>
+                            <span class="field-error" data-error-for="customerName"></span>
+                        </div>
+                        <div class="form-field">
+                            <label>Email *</label>
+                            <input name="email" type="email" class="input" required>
+                            <span class="field-error" data-error-for="email"></span>
+                        </div>
+                        <div class="form-field">
+                            <label>Điện thoại</label>
+                            <input name="phone" class="input">
+                        </div>
+                        <div class="form-field">
+                            <label>Quốc gia *</label>
+                            <input name="country" class="input" value="Vietnam" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Thành phố *</label>
+                            <input name="city" class="input" value="Hà Nội" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Loại khách *</label>
+                            <select name="customerType" class="select">
+                                <option value="Retail">Retail</option>
+                                <option value="Enterprise">Enterprise</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Hạng thành viên *</label>
+                            <select name="loyaltyLevel" class="select">
+                                <option value="Silver">Silver</option>
+                                <option value="Gold">Gold</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="btn-delete-customer" style="margin-right:auto;display:none;">Xóa</button>
+                    <button type="button" class="btn" data-modal-close="customer-modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu khách hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="page-scripts">
+    <script th:src="@{/js/pages/customers.js}"></script>
+</div>
+</body>
+</html>

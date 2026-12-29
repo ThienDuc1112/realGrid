@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.InventoryMapper">
+
+    <sql id="selectInventory">
+        SELECT
+            i.id AS inventory_id,
+            i.warehouse_id,
+            i.product_id,
+            p.sku,
+            p.product_name,
+            w.name AS warehouse_name,
+            i.quantity,
+            i.reserved_quantity,
+            (i.quantity - i.reserved_quantity) AS available_quantity,
+            i.reorder_level,
+            i.location,
+            i.last_updated
+        FROM inventory i
+        JOIN warehouse w ON w.id = i.warehouse_id
+        JOIN product p ON p.id = i.product_id
+    </sql>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="warehouseId != null">
+                AND i.warehouse_id = #{warehouseId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOCATE(LOWER(#{keyword}), LOWER(p.product_name)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(p.sku)) &gt; 0
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.StockDto$Row">
+        <include refid="selectInventory"/>
+        <include refid="filterWhere"/>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'quantity'">i.quantity</when>
+            <when test="paging.sortColumn == 'reserved_quantity'">i.reserved_quantity</when>
+            <when test="paging.sortColumn == 'reorder_level'">i.reorder_level</when>
+            <when test="paging.sortColumn == 'last_updated'">i.last_updated</when>
+            <otherwise>i.id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , i.id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM inventory i
+        JOIN product p ON p.id = i.product_id
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.enterprise.realgrid.dto.StockDto$Row">
+        <include refid="selectInventory"/>
+        WHERE i.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.enterprise.realgrid.mapper.InventoryMapper$Record">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO inventory (id, warehouse_id, product_id, quantity, reserved_quantity, reorder_level, location, last_updated)
+        VALUES (#{id}, #{warehouseId}, #{productId}, #{quantity}, #{reservedQuantity}, #{reorderLevel}, #{location}, #{lastUpdated})
+    </insert>
+
+    <update id="update" parameterType="com.enterprise.realgrid.mapper.InventoryMapper$Record">
+        UPDATE inventory
+        SET warehouse_id = #{warehouseId},
+            product_id = #{productId},
+            quantity = #{quantity},
+            reserved_quantity = #{reservedQuantity},
+            reorder_level = #{reorderLevel},
+            location = #{location},
+            last_updated = #{lastUpdated}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM inventory WHERE id = #{id}
+    </delete>
+</mapper>

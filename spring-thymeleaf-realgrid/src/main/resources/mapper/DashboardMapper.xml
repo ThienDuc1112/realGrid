@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.DashboardMapper">
+
+    <select id="countProducts" resultType="long">
+        SELECT COUNT(*) FROM product
+    </select>
+
+    <select id="countCustomers" resultType="long">
+        SELECT COUNT(*) FROM customer
+    </select>
+
+    <select id="countOrders" resultType="long">
+        SELECT COUNT(*) FROM sales_order
+    </select>
+
+    <select id="countEmployees" resultType="long">
+        SELECT COUNT(*) FROM employee
+    </select>
+
+    <select id="sumRevenue" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(revenue), 0) FROM financial_transaction
+    </select>
+
+    <select id="countLowStockProducts" resultType="long">
+        SELECT COUNT(DISTINCT product_id)
+        FROM inventory
+        WHERE (quantity - reserved_quantity) &lt;= reorder_level
+    </select>
+
+    <select id="countPendingOrders" resultType="long">
+        SELECT COUNT(*) FROM sales_order WHERE order_status = 'PENDING'
+    </select>
+
+    <select id="monthlyRevenue" resultType="com.enterprise.realgrid.service.DashboardService$Point">
+        SELECT FORMATDATETIME(transaction_date, 'yyyy-MM') AS label, SUM(revenue) AS amount
+        FROM financial_transaction
+        GROUP BY label
+        ORDER BY label DESC
+        LIMIT 12
+    </select>
+
+    <select id="monthlySales" resultType="com.enterprise.realgrid.service.DashboardService$Point">
+        SELECT FORMATDATETIME(order_date, 'yyyy-MM') AS label, CAST(COUNT(*) AS DECIMAL(19,2)) AS amount
+        FROM sales_order
+        GROUP BY label
+        ORDER BY label DESC
+        LIMIT 12
+    </select>
+
+    <select id="orderStatuses" resultType="com.enterprise.realgrid.service.DashboardService$Point">
+        SELECT order_status AS label, CAST(COUNT(*) AS DECIMAL(19,2)) AS amount
+        FROM sales_order
+        GROUP BY order_status
+        ORDER BY order_status ASC
+    </select>
+
+    <select id="topWarehouses" resultType="com.enterprise.realgrid.service.DashboardService$Point">
+        SELECT w.name AS label, CAST(SUM(i.quantity) AS DECIMAL(19,2)) AS amount
+        FROM warehouse w
+        JOIN inventory i ON i.warehouse_id = w.id
+        GROUP BY w.name
+        ORDER BY amount DESC
+        LIMIT 8
+    </select>
+</mapper>

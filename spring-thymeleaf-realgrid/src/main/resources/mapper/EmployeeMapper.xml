@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.EmployeeMapper">
+
+    <sql id="selectEmployee">
+        SELECT
+            e.id AS employee_id,
+            e.employee_code,
+            e.full_name,
+            e.department_id,
+            e.position_name AS position,
+            e.salary,
+            e.email,
+            e.phone,
+            e.hire_date,
+            e.employment_status,
+            e.performance_score,
+            d.name AS department
+        FROM employee e
+        JOIN department d ON d.id = e.department_id
+    </sql>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="departmentId != null">
+                AND e.department_id = #{departmentId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOCATE(LOWER(#{keyword}), LOWER(e.full_name)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(e.employee_code)) &gt; 0
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.EmployeeDto$Row">
+        <include refid="selectEmployee"/>
+        <include refid="filterWhere"/>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'employee_code'">e.employee_code</when>
+            <when test="paging.sortColumn == 'full_name'">e.full_name</when>
+            <when test="paging.sortColumn == 'salary'">e.salary</when>
+            <when test="paging.sortColumn == 'hire_date'">e.hire_date</when>
+            <when test="paging.sortColumn == 'performance_score'">e.performance_score</when>
+            <otherwise>e.id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , e.id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM employee e
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.enterprise.realgrid.dto.EmployeeDto$Row">
+        <include refid="selectEmployee"/>
+        WHERE e.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.enterprise.realgrid.mapper.EmployeeMapper$Record">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO employee (id, employee_code, full_name, department_id, position_name, salary, email, phone, hire_date, employment_status, performance_score)
+        VALUES (#{id}, #{employeeCode}, #{fullName}, #{departmentId}, #{positionName}, #{salary}, #{email}, #{phone}, #{hireDate}, #{employmentStatus}, #{performanceScore})
+    </insert>
+
+    <update id="update" parameterType="com.enterprise.realgrid.mapper.EmployeeMapper$Record">
+        UPDATE employee
+        SET employee_code = #{employeeCode},
+            full_name = #{fullName},
+            department_id = #{departmentId},
+            position_name = #{positionName},
+            salary = #{salary},
+            email = #{email},
+            phone = #{phone},
+            hire_date = #{hireDate},
+            employment_status = #{employmentStatus},
+            performance_score = #{performanceScore}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM employee WHERE id = #{id}
+    </delete>
+</mapper>

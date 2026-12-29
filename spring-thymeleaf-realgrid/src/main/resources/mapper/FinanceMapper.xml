@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.FinanceMapper">
+
+    <sql id="selectFinance">
+        SELECT
+            t.id AS transaction_id,
+            t.transaction_date,
+            t.department_id,
+            t.category,
+            t.revenue,
+            t.expense,
+            t.tax,
+            d.name AS department,
+            (t.revenue - t.expense) AS profit,
+            (t.revenue - t.expense - t.tax) AS net_amount
+        FROM financial_transaction t
+        JOIN department d ON d.id = t.department_id
+    </sql>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="departmentId != null">
+                AND t.department_id = #{departmentId}
+            </if>
+            <if test="from != null">
+                AND t.transaction_date &gt;= #{from}
+            </if>
+            <if test="to != null">
+                AND t.transaction_date &lt;= #{to}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND LOCATE(LOWER(#{keyword}), LOWER(t.category)) &gt; 0
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.FinanceDto$Row">
+        <include refid="selectFinance"/>
+        <include refid="filterWhere"/>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'transaction_date'">t.transaction_date</when>
+            <when test="paging.sortColumn == 'revenue'">t.revenue</when>
+            <when test="paging.sortColumn == 'expense'">t.expense</when>
+            <when test="paging.sortColumn == 'tax'">t.tax</when>
+            <when test="paging.sortColumn == 'category'">t.category</when>
+            <otherwise>t.id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , t.id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM financial_transaction t
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.enterprise.realgrid.dto.FinanceDto$Row">
+        <include refid="selectFinance"/>
+        WHERE t.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.enterprise.realgrid.mapper.FinanceMapper$Record">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO financial_transaction (id, transaction_date, department_id, category, revenue, expense, tax)
+        VALUES (#{id}, #{transactionDate}, #{departmentId}, #{category}, #{revenue}, #{expense}, #{tax})
+    </insert>
+
+    <update id="update" parameterType="com.enterprise.realgrid.mapper.FinanceMapper$Record">
+        UPDATE financial_transaction
+        SET transaction_date = #{transactionDate},
+            department_id = #{departmentId},
+            category = #{category},
+            revenue = #{revenue},
+            expense = #{expense},
+            tax = #{tax}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM financial_transaction WHERE id = #{id}
+    </delete>
+</mapper>

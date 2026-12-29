@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.ReferenceMapper">
+
+    <sql id="tableName">
+        <choose>
+            <when test="table == 'category'">category</when>
+            <when test="table == 'brand'">brand</when>
+            <when test="table == 'warehouse'">warehouse</when>
+            <when test="table == 'department'">department</when>
+            <otherwise>category</otherwise>
+        </choose>
+    </sql>
+
+    <select id="findAll" resultType="com.enterprise.realgrid.dto.ApiDto$Reference">
+        SELECT id, name
+        FROM <include refid="tableName"/>
+        ORDER BY name ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.ApiDto$Reference">
+        SELECT id, name
+        FROM <include refid="tableName"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                LOCATE(LOWER(#{keyword}), LOWER(name)) &gt; 0
+            </if>
+        </where>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'name'">name</when>
+            <otherwise>id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM <include refid="tableName"/>
+        <where>
+            <if test="keyword != null and keyword != ''">
+                LOCATE(LOWER(#{keyword}), LOWER(name)) &gt; 0
+            </if>
+        </where>
+    </select>
+
+    <select id="findById" resultType="com.enterprise.realgrid.dto.ApiDto$Reference">
+        SELECT id, name
+        FROM <include refid="tableName"/>
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.enterprise.realgrid.mapper.ReferenceMapper$NamedParam">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO <include refid="tableName"/> (id, name)
+        VALUES (#{id}, #{name})
+    </insert>
+
+    <update id="update" parameterType="com.enterprise.realgrid.mapper.ReferenceMapper$NamedParam">
+        UPDATE <include refid="tableName"/>
+        SET name = #{name}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM <include refid="tableName"/>
+        WHERE id = #{id}
+    </delete>
+</mapper>

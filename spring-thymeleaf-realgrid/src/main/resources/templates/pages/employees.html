@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::#page-body}, ~{::#page-scripts})}">
+<body>
+<div id="page-body">
+    <div class="page-header">
+        <div class="page-title-group">
+            <h1>Quản lý Nhân viên</h1>
+            <p class="page-subtitle">Ghim 2 cột đầu (Fixed Columns), Icon &amp; Link Renderer, lưu / khôi phục bố cục cột vào <code>localStorage</code>.</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn" id="btn-save-layout">Lưu bố cục cột</button>
+            <button type="button" class="btn" id="btn-reset-layout">Khôi phục mặc định</button>
+            <button type="button" class="btn" id="btn-export-employees">Xuất Excel</button>
+            <button type="button" class="btn btn-primary" id="btn-add-employee">+ Thêm nhân viên</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <input type="search" class="input" id="emp-keyword" placeholder="Tìm mã NV hoặc họ tên…" style="width:240px;">
+            <select class="select" id="emp-department">
+                <option value="">Tất cả phòng ban</option>
+                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}">Dept</option>
+            </select>
+            <button type="button" class="btn" id="btn-emp-search">Lọc</button>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <span class="badge badge-info">Kéo đổi thứ tự / độ rộng cột rồi nhấn "Lưu bố cục cột"</span>
+    </div>
+
+    <section class="grid-card">
+        <div class="grid-meta-bar">
+            <span id="emp-meta">Đang tải…</span>
+            <span>Nhấn biểu tượng nút ở cột <strong>Mã NV</strong> để sửa</span>
+        </div>
+        <div id="employees-grid" class="grid-host" aria-label="Bảng nhân viên"></div>
+        <div class="grid-footer-bar">
+            <span id="emp-layout-status">Bố cục: Mặc định</span>
+            <div class="pagination" id="emp-pagination"></div>
+        </div>
+    </section>
+
+    <div class="modal-backdrop" id="employee-modal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="employee-modal-title">Thêm nhân viên</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-modal-close="employee-modal">✕</button>
+            </div>
+            <form id="employee-form" novalidate>
+                <div class="modal-body">
+                    <div class="alert alert-danger form-error-summary" style="display:none;"></div>
+                    <input type="hidden" name="id">
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label>Mã NV *</label>
+                            <input name="employeeCode" class="input" required placeholder="NV-901">
+                            <span class="field-error" data-error-for="employeeCode"></span>
+                        </div>
+                        <div class="form-field">
+                            <label>Họ tên *</label>
+                            <input name="fullName" class="input" required>
+                            <span class="field-error" data-error-for="fullName"></span>
+                        </div>
+                        <div class="form-field">
+                            <label>Phòng ban *</label>
+                            <select name="departmentId" class="select" required>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}">Dept</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>Chức vụ *</label>
+                            <input name="position" class="input" value="Specialist" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Lương (₫) *</label>
+                            <input name="salary" type="number" min="0" step="500000" class="input" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Hiệu suất (0–100) *</label>
+                            <input name="performanceScore" type="number" min="0" max="100" class="input" value="80" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Email *</label>
+                            <input name="email" type="email" class="input" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Điện thoại</label>
+                            <input name="phone" class="input">
+                        </div>
+                        <div class="form-field">
+                            <label>Ngày vào làm *</label>
+                            <input name="hireDate" type="date" class="input" required>
+                        </div>
+                        <div class="form-field">
+                            <label>Trạng thái *</label>
+                            <select name="employmentStatus" class="select">
+                                <option value="ACTIVE">ACTIVE</option>
+                                <option value="ON_LEAVE">ON_LEAVE</option>
+                                <option value="INACTIVE">INACTIVE</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" id="btn-delete-employee" style="margin-right:auto;display:none;">Xóa</button>
+                    <button type="button" class="btn" data-modal-close="employee-modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu nhân viên</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="page-scripts">
+    <script th:src="@{/js/pages/employees.js}"></script>
+</div>
+</body>
+</html>

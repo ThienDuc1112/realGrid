@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::#page-body}, ~{::#page-scripts})}">
+<body>
+<div id="page-body">
+    <div class="page-header">
+        <div class="page-title-group">
+            <h1>Quản lý Đơn hàng (Master-Detail)</h1>
+            <p class="page-subtitle">RealGrid Column Grouping, Cell Merging, Row Grouping &amp; máy trạng thái đơn hàng (PENDING → SHIPPED → COMPLETED).</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn" id="btn-export-orders">Xuất Excel</button>
+            <button type="button" class="btn btn-primary" id="btn-create-order">+ Tạo đơn mới</button>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <select class="select" id="order-status-filter">
+                <option value="" th:selected="${initialStatus == ''}">Tất cả trạng thái</option>
+                <option value="PENDING" th:selected="${initialStatus == 'PENDING'}">PENDING (Chờ xử lý)</option>
+                <option value="SHIPPED" th:selected="${initialStatus == 'SHIPPED'}">SHIPPED (Đang giao)</option>
+                <option value="COMPLETED" th:selected="${initialStatus == 'COMPLETED'}">COMPLETED (Hoàn tất)</option>
+                <option value="CANCELLED" th:selected="${initialStatus == 'CANCELLED'}">CANCELLED (Đã hủy)</option>
+            </select>
+            <input type="search" class="input" id="order-keyword" placeholder="Tìm mã đơn, tên khách hàng…" style="width:240px;">
+            <button type="button" class="btn" id="btn-order-search">Lọc</button>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <div class="toolbar-group">
+            <button type="button" class="btn btn-sm" id="btn-group-none">Không nhóm</button>
+            <button type="button" class="btn btn-sm" id="btn-group-status">Nhóm theo Trạng thái</button>
+            <button type="button" class="btn btn-sm" id="btn-group-customer">Nhóm theo Khách hàng</button>
+        </div>
+    </div>
+
+    <div class="master-detail">
+        <section class="grid-card">
+            <div class="grid-meta-bar">
+                <span id="orders-meta">Đang tải danh sách đơn hàng…</span>
+                <span>Nhấp vào 1 đơn hàng để xem chi tiết bên dưới</span>
+            </div>
+            <div id="orders-master-grid" class="grid-host-sm" style="height:360px;" aria-label="Danh sách đơn hàng"></div>
+            <div class="grid-footer-bar">
+                <span id="orders-selected-label">Chưa chọn đơn hàng</span>
+                <div class="pagination" id="orders-pagination"></div>
+            </div>
+        </section>
+
+        <section class="panel" id="order-detail-panel" style="display:none;">
+            <div class="panel-header">
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <h2 id="detail-title">Chi tiết đơn hàng</h2>
+                    <span id="detail-status-badge"></span>
+                    <span id="detail-payment-badge"></span>
+                </div>
+                <div class="toolbar-group" id="detail-workflow-actions"></div>
+            </div>
+            <div class="panel-body" style="display:flex;flex-direction:column;gap:14px;">
+                <div class="order-summary-strip" id="detail-summary-strip"></div>
+                <div class="grid-card" style="box-shadow:none;">
+                    <div class="grid-meta-bar">
+                        <strong>Danh sách sản phẩm trong đơn</strong>
+                        <span id="detail-edit-hint">Chỉ đơn PENDING mới được sửa dòng</span>
+                    </div>
+                    <div id="orders-detail-grid" class="grid-host-sm" style="height:240px;min-height:200px;" aria-label="Chi tiết dòng đơn hàng"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Create Order Modal -->
+    <div class="modal-backdrop" id="order-modal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3>Tạo đơn hàng mới</h3>
+                <button type="button" class="btn btn-ghost btn-sm" data-modal-close="order-modal">✕</button>
+            </div>
+            <form id="order-form" novalidate>
+                <div class="modal-body">
+                    <div class="alert alert-danger form-error-summary" style="display:none;"></div>
+                    <div class="form-grid">
+                        <div class="form-field">
+                            <label for="of-number">Mã đơn hàng *</label>
+                            <input id="of-number" name="orderNumber" class="input" required placeholder="VD: SO-NEW-1001">
+                            <span class="field-error" data-error-for="orderNumber"></span>
+                        </div>
+                        <div class="form-field">
+                            <label for="of-date">Ngày đặt *</label>
+                            <input id="of-date" name="orderDate" type="date" class="input" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="of-customer">ID Khách hàng *</label>
+                            <input id="of-customer" name="customerId" type="number" min="1" class="input" value="1" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="of-discount">Giảm giá (₫)</label>
+                            <input id="of-discount" name="discount" type="number" min="0" step="1000" class="input" value="0">
+                        </div>
+                        <div class="form-field">
+                            <label for="of-product">ID Sản phẩm *</label>
+                            <input id="of-product" name="productId" type="number" min="1" class="input" value="1" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="of-qty">Số lượng *</label>
+                            <input id="of-qty" name="quantity" type="number" min="1" class="input" value="2" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="of-price">Đơn giá (₫) *</label>
+                            <input id="of-price" name="unitPrice" type="number" min="0" step="1000" class="input" value="1500000" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="of-payment">Thanh toán</label>
+                            <select id="of-payment" name="paymentStatus" class="select">
+                                <option value="UNPAID">UNPAID</option>
+                                <option value="PAID">PAID</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn" data-modal-close="order-modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Tạo đơn (PENDING)</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div id="page-scripts">
+    <script th:inline="javascript">
+        window.ORDERS_CONFIG = {
+            selectedOrderId: /*[[${selectedOrderId}]]*/ null,
+            initialStatus: /*[[${initialStatus}]]*/ ''
+        };
+    </script>
+    <script th:src="@{/js/pages/orders.js}"></script>
+</div>
+</body>
+</html>

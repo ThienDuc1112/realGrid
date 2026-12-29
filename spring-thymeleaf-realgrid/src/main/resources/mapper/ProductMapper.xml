@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.ProductMapper">
+
+    <sql id="selectProduct">
+        SELECT
+            p.id,
+            p.sku,
+            p.product_name,
+            p.category_id,
+            p.brand_id,
+            c.name AS category,
+            b.name AS brand,
+            p.price,
+            p.cost,
+            COALESCE((SELECT SUM(i.quantity) FROM inventory i WHERE i.product_id = p.id), 0) AS stock_quantity,
+            p.status,
+            p.active,
+            p.created_at,
+            p.updated_at
+        FROM product p
+        JOIN category c ON c.id = p.category_id
+        JOIN brand b ON b.id = p.brand_id
+    </sql>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="category != null and category != ''">
+                AND c.name = #{category}
+            </if>
+            <if test="lowStock">
+                AND EXISTS (
+                    SELECT 1 FROM inventory i
+                    WHERE i.product_id = p.id
+                      AND (i.quantity - i.reserved_quantity) &lt;= i.reorder_level
+                )
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOCATE(LOWER(#{keyword}), LOWER(p.product_name)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(p.sku)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(b.name)) &gt; 0
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.ApiDto$ProductRow">
+        <include refid="selectProduct"/>
+        <include refid="filterWhere"/>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'sku'">p.sku</when>
+            <when test="paging.sortColumn == 'product_name'">p.product_name</when>
+            <when test="paging.sortColumn == 'price'">p.price</when>
+            <when test="paging.sortColumn == 'cost'">p.cost</when>
+            <when test="paging.sortColumn == 'created_at'">p.created_at</when>
+            <when test="paging.sortColumn == 'updated_at'">p.updated_at</when>
+            <otherwise>p.id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , p.id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM product p
+        JOIN category c ON c.id = p.category_id
+        JOIN brand b ON b.id = p.brand_id
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.enterprise.realgrid.dto.ApiDto$ProductRow">
+        <include refid="selectProduct"/>
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="countByIds" resultType="long">
+        SELECT COUNT(*) FROM product WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <insert id="insert" parameterType="com.enterprise.realgrid.mapper.ProductMapper$Record">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO product (id, sku, product_name, category_id, brand_id, price, cost, status, active, created_at, updated_at)
+        VALUES (#{id}, #{sku}, #{productName}, #{categoryId}, #{brandId}, #{price}, #{cost}, #{status}, #{active}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.enterprise.realgrid.mapper.ProductMapper$Record">
+        UPDATE product
+        SET sku = #{sku},
+            product_name = #{productName},
+            category_id = #{categoryId},
+            brand_id = #{brandId},
+            price = #{price},
+            cost = #{cost},
+            status = #{status},
+            active = #{active},
+            updated_at = #{updatedAt}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteByIds">
+        DELETE FROM product WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.OrderMapper">
+
+    <sql id="selectOrder">
+        SELECT
+            o.id AS order_id,
+            o.order_number,
+            o.customer_id,
+            c.customer_name,
+            o.order_date,
+            o.total_amount,
+            o.discount,
+            o.tax,
+            o.final_amount,
+            o.payment_status,
+            o.order_status
+        FROM sales_order o
+        JOIN customer c ON c.id = o.customer_id
+    </sql>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="status != null and status != ''">
+                AND o.order_status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOCATE(LOWER(#{keyword}), LOWER(c.customer_name)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(o.order_number)) &gt; 0
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.OrderDto$Summary">
+        <include refid="selectOrder"/>
+        <include refid="filterWhere"/>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'order_date'">o.order_date</when>
+            <when test="paging.sortColumn == 'order_number'">o.order_number</when>
+            <when test="paging.sortColumn == 'final_amount'">o.final_amount</when>
+            <when test="paging.sortColumn == 'order_status'">o.order_status</when>
+            <otherwise>o.id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , o.id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM sales_order o
+        JOIN customer c ON c.id = o.customer_id
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="findOrderById" resultType="com.enterprise.realgrid.dto.OrderDto$Summary">
+        <include refid="selectOrder"/>
+        WHERE o.id = #{id}
+    </select>
+
+    <select id="findLinesByOrderId" resultType="com.enterprise.realgrid.dto.OrderDto$Line">
+        SELECT
+            oi.id AS item_id,
+            oi.product_id,
+            p.sku,
+            p.product_name,
+            oi.quantity,
+            oi.unit_price,
+            (oi.unit_price * oi.quantity) AS amount
+        FROM order_item oi
+        JOIN product p ON p.id = oi.product_id
+        WHERE oi.sales_order_id = #{orderId}
+        ORDER BY oi.id ASC
+    </select>
+
+    <select id="searchCustomers" resultType="com.enterprise.realgrid.dto.ApiDto$Reference">
+        SELECT id, CONCAT(customer_code, ' · ', customer_name) AS name
+        FROM customer
+        <where>
+            <if test="keyword != null and keyword != ''">
+                LOCATE(LOWER(#{keyword}), LOWER(customer_name)) &gt; 0
+                OR LOCATE(LOWER(#{keyword}), LOWER(customer_code)) &gt; 0
+            </if>
+        </where>
+        ORDER BY id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countCustomers" resultType="long">
+        SELECT COUNT(*)
+        FROM customer
+        <where>
+            <if test="keyword != null and keyword != ''">
+                LOCATE(LOWER(#{keyword}), LOWER(customer_name)) &gt; 0
+                OR LOCATE(LOWER(#{keyword}), LOWER(customer_code)) &gt; 0
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertOrder" parameterType="com.enterprise.realgrid.mapper.OrderMapper$OrderRecord">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO sales_order (id, order_number, customer_id, order_date, total_amount, discount, tax, final_amount, payment_status, order_status)
+        VALUES (#{id}, #{orderNumber}, #{customerId}, #{orderDate}, #{totalAmount}, #{discount}, #{tax}, #{finalAmount}, #{paymentStatus}, #{orderStatus})
+    </insert>
+
+    <update id="updateOrder" parameterType="com.enterprise.realgrid.mapper.OrderMapper$OrderRecord">
+        UPDATE sales_order
+        SET order_number = #{orderNumber},
+            customer_id = #{customerId},
+            order_date = #{orderDate},
+            total_amount = #{totalAmount},
+            discount = #{discount},
+            tax = #{tax},
+            final_amount = #{finalAmount},
+            payment_status = #{paymentStatus},
+            order_status = #{orderStatus}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteOrderById">
+        DELETE FROM sales_order WHERE id = #{id}
+    </delete>
+
+    <insert id="insertItem" parameterType="com.enterprise.realgrid.mapper.OrderMapper$ItemRecord">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO order_item (id, sales_order_id, product_id, quantity, unit_price)
+        VALUES (#{id}, #{salesOrderId}, #{productId}, #{quantity}, #{unitPrice})
+    </insert>
+
+    <update id="updateItem" parameterType="com.enterprise.realgrid.mapper.OrderMapper$ItemRecord">
+        UPDATE order_item
+        SET product_id = #{productId},
+            quantity = #{quantity},
+            unit_price = #{unitPrice}
+        WHERE id = #{id} AND sales_order_id = #{salesOrderId}
+    </update>
+
+    <delete id="deleteItemById">
+        DELETE FROM order_item WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteItemsByOrderId">
+        DELETE FROM order_item WHERE sales_order_id = #{orderId}
+    </delete>
+</mapper>

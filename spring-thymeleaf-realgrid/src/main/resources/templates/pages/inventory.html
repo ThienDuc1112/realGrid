@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(${pageTitle}, ~{::#page-body}, ~{::#page-scripts})}">
+<body>
+<div id="page-body">
+    <div class="page-header">
+        <div class="page-title-group">
+            <h1>Quản lý Kho hàng</h1>
+            <p class="page-subtitle">Chỉnh sửa trực tiếp trên RealGrid2 với Undo/Redo, StateBar (C/U/D), Soft Delete, Dropdown Kho &amp; Validation lưu theo lô nguyên tử.</p>
+        </div>
+        <div class="page-actions">
+            <button type="button" class="btn" id="btn-inv-undo" disabled>↶ Undo</button>
+            <button type="button" class="btn" id="btn-inv-redo" disabled>↷ Redo</button>
+            <button type="button" class="btn" id="btn-inv-add">+ Thêm dòng</button>
+            <button type="button" class="btn btn-danger" id="btn-inv-delete">Xóa / Khôi phục dòng</button>
+            <button type="button" class="btn" id="btn-inv-discard" disabled>Hủy thay đổi</button>
+            <button type="button" class="btn btn-primary" id="btn-inv-save" disabled>Lưu lô thay đổi</button>
+        </div>
+    </div>
+
+    <div class="dirty-bar" id="dirty-bar">
+        <span id="dirty-summary">Bạn có thay đổi chưa lưu.</span>
+        <span>Nhấn <strong>Lưu lô thay đổi</strong> để gửi nguyên tử tới <code>POST /api/inventory/batch</code></span>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <select class="select" id="inv-warehouse">
+                <option value="">Tất cả kho</option>
+                <option th:each="w : ${warehouses}" th:value="${w.id}" th:text="${w.name}">Warehouse</option>
+            </select>
+            <input type="search" class="input" id="inv-keyword" placeholder="Tìm theo SKU hoặc tên SP…" style="width:240px;">
+            <button type="button" class="btn" id="inv-search">Lọc dữ liệu</button>
+        </div>
+        <div class="toolbar-spacer"></div>
+        <div class="toolbar-group">
+            <span class="badge badge-warning">Vàng: Tồn khả dụng ≤ ngưỡng</span>
+            <span class="badge badge-danger">Đỏ: Giữ chỗ vượt tồn</span>
+        </div>
+    </div>
+
+    <section class="grid-card">
+        <div class="grid-meta-bar">
+            <span id="inv-meta">Đang tải tồn kho…</span>
+            <span>Nhấn đúp ô <strong>Kho / Tồn / Giữ chỗ / Ngưỡng / Vị trí</strong> để sửa trực tiếp</span>
+        </div>
+        <div id="inventory-grid" class="grid-host" aria-label="Bảng tồn kho"></div>
+        <div class="grid-footer-bar">
+            <span id="inv-state-info">Sẵn sàng</span>
+            <div class="pagination" id="inv-pagination"></div>
+        </div>
+    </section>
+</div>
+
+<div id="page-scripts">
+    <script th:inline="javascript">
+        window.INVENTORY_REFS = {
+            warehouses: /*[[${warehouses}]]*/ []
+        };
+    </script>
+    <script th:src="@{/js/pages/inventory.js}"></script>
+</div>
+</body>
+</html>

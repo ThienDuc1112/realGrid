@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.enterprise.realgrid.mapper.CustomerMapper">
+
+    <sql id="selectCustomer">
+        SELECT
+            c.id AS customer_id,
+            c.customer_code,
+            c.customer_name,
+            c.email,
+            c.phone,
+            c.country,
+            c.city,
+            c.customer_type,
+            c.loyalty_level,
+            c.registered_at,
+            COALESCE((SELECT COUNT(*) FROM sales_order o WHERE o.customer_id = c.id AND o.order_status = 'COMPLETED'), 0) AS total_orders,
+            COALESCE((SELECT SUM(o.final_amount) FROM sales_order o WHERE o.customer_id = c.id AND o.order_status = 'COMPLETED'), 0) AS total_spent
+        FROM customer c
+    </sql>
+
+    <sql id="filterWhere">
+        <where>
+            <if test="country != null and country != ''">
+                AND LOWER(c.country) = LOWER(#{country})
+            </if>
+            <if test="city != null and city != ''">
+                AND LOWER(c.city) = LOWER(#{city})
+            </if>
+            <if test="loyalty != null and loyalty != ''">
+                AND c.loyalty_level = #{loyalty}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (
+                    LOCATE(LOWER(#{keyword}), LOWER(c.customer_name)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(c.customer_code)) &gt; 0
+                    OR LOCATE(LOWER(#{keyword}), LOWER(c.email)) &gt; 0
+                )
+            </if>
+        </where>
+    </sql>
+
+    <select id="search" resultType="com.enterprise.realgrid.dto.CustomerDto$Row">
+        <include refid="selectCustomer"/>
+        <include refid="filterWhere"/>
+        ORDER BY
+        <choose>
+            <when test="paging.sortColumn == 'customer_code'">c.customer_code</when>
+            <when test="paging.sortColumn == 'customer_name'">c.customer_name</when>
+            <when test="paging.sortColumn == 'city'">c.city</when>
+            <when test="paging.sortColumn == 'country'">c.country</when>
+            <when test="paging.sortColumn == 'registered_at'">c.registered_at</when>
+            <otherwise>c.id</otherwise>
+        </choose>
+        <choose>
+            <when test="paging.sortDir == 'DESC'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
+        , c.id ASC
+        LIMIT #{paging.size} OFFSET #{paging.offset}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM customer c
+        <include refid="filterWhere"/>
+    </select>
+
+    <select id="findById" resultType="com.enterprise.realgrid.dto.CustomerDto$Row">
+        <include refid="selectCustomer"/>
+        WHERE c.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.enterprise.realgrid.mapper.CustomerMapper$Record">
+        <selectKey keyProperty="id" resultType="long" order="BEFORE">
+            SELECT NEXT VALUE FOR erp_ids
+        </selectKey>
+        INSERT INTO customer (id, customer_code, customer_name, email, phone, country, city, customer_type, loyalty_level, registered_at)
+        VALUES (#{id}, #{customerCode}, #{customerName}, #{email}, #{phone}, #{country}, #{city}, #{customerType}, #{loyaltyLevel}, #{registeredAt})
+    </insert>
+
+    <update id="update" parameterType="com.enterprise.realgrid.mapper.CustomerMapper$Record">
+        UPDATE customer
+        SET customer_code = #{customerCode},
+            customer_name = #{customerName},
+            email = #{email},
+            phone = #{phone},
+            country = #{country},
+            city = #{city},
+            customer_type = #{customerType},
+            loyalty_level = #{loyaltyLevel}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM customer WHERE id = #{id}
+    </delete>
+</mapper>

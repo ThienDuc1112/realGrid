@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" data-theme="light"
+      th:fragment="layout(title, body, scripts)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' · RealGrid ERP'">RealGrid ERP</title>
+    <link rel="stylesheet" th:href="@{/css/tokens.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link rel="stylesheet" th:href="@{/css/components.css}">
+    <link id="realgrid-skin-css" rel="stylesheet" th:href="@{/vendor/realgrid/realgrid-style.css}">
+    <script>
+        (function () {
+            try {
+                const prefs = JSON.parse(localStorage.getItem('erp.realgrid.prefs.v1') || '{}');
+                const theme = prefs.theme === 'dark' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', theme);
+                const skin = prefs.skin || (theme === 'dark' ? 'realgrid-dark' : 'realgrid-style');
+                const finalSkin = theme === 'dark' && skin === 'realgrid-style' ? 'realgrid-dark' : skin;
+                document.getElementById('realgrid-skin-css').setAttribute('href', '/vendor/realgrid/' + finalSkin + '.css');
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+<div class="app-shell" id="app-shell">
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <aside class="sidebar" aria-label="Điều hướng chính">
+        <a th:href="@{/dashboard}" class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">RealGrid ERP</span>
+                <span class="brand-tag">Spring · Thymeleaf</span>
+            </span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div>
+                <p class="nav-group-title">Vận hành</p>
+                <div class="nav-list">
+                    <a th:href="@{/dashboard}" class="nav-link"
+                       th:classappend="${currentPath == '/' or currentPath.startsWith('/dashboard')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-4"/></svg>
+                        <span>Tổng quan</span>
+                    </a>
+                    <a th:href="@{/products}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/products')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+                        <span>Sản phẩm</span>
+                    </a>
+                    <a th:href="@{/inventory}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/inventory')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 7h18v13H3z"/><path d="M3 12h18M9 7V4h6v3"/></svg>
+                        <span>Kho hàng</span>
+                    </a>
+                    <a th:href="@{/orders}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/orders')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+                        <span>Đơn hàng</span>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <p class="nav-group-title">Tổ chức &amp; Tài chính</p>
+                <div class="nav-list">
+                    <a th:href="@{/customers}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/customers')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14c2.4.4 4 2.1 4 5"/></svg>
+                        <span>Khách hàng</span>
+                    </a>
+                    <a th:href="@{/employees}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/employees')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17c1-2 7-2 8 0"/></svg>
+                        <span>Nhân viên</span>
+                    </a>
+                    <a th:href="@{/finance}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/finance')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                        <span>Tài chính</span>
+                    </a>
+                </div>
+            </div>
+
+            <div>
+                <p class="nav-group-title">Hệ thống</p>
+                <div class="nav-list">
+                    <a th:href="@{/settings}" class="nav-link"
+                       th:classappend="${currentPath.startsWith('/settings')} ? ' active'">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                        <span>Cài đặt</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="license-chip" th:title="${licenseConfigured} ? 'Đã cấu hình RealGrid License' : 'Chưa cấu hình REALGRID_LICENSE'">
+                <span class="license-dot" th:classappend="${licenseConfigured} ? ' ok' : ' missing'"></span>
+                <span th:text="${licenseConfigured} ? 'RealGrid2 Licensed' : 'Chế độ xem trước'">Status</span>
+            </div>
+        </div>
+    </aside>
+
+    <div class="workspace">
+        <header class="topbar">
+            <button type="button" class="btn btn-icon mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+
+            <div class="breadcrumb">
+                <span>Enterprise ERP</span>
+                <span>/</span>
+                <strong th:text="${title}">Trang</strong>
+            </div>
+
+            <div class="topbar-spacer"></div>
+
+            <div class="quick-search">
+                <svg class="quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                <input type="search" id="quick-search-input" placeholder="Tìm nhanh trang… (Ctrl+K)" autocomplete="off">
+                <div class="quick-results" id="quick-search-results"></div>
+            </div>
+
+            <a th:href="@{/settings}" class="badge"
+               th:classappend="${licenseConfigured} ? ' badge-success' : ' badge-warning'"
+               th:text="${licenseConfigured} ? 'License OK' : 'Thiếu License'">License</a>
+
+            <button type="button" class="btn btn-icon btn-ghost" id="theme-toggle-btn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện">
+                <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                <svg id="theme-icon-sun" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+            </button>
+
+            <div class="topbar-avatar" title="Administrator">RG</div>
+        </header>
+
+        <main class="main-content">
+            <th:block th:replace="${body}"/>
+        </main>
+    </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script th:inline="javascript">
+    window.APP_CONFIG = /*[[${appConfig}]]*/ { license: '', licenseConfigured: false, defaultSkin: 'realgrid-style', defaultRowHeight: 34 };
+</script>
+<script th:src="@{/vendor/jszip/jszip.min.js}"></script>
+<script th:src="@{/vendor/realgrid/main.js}"></script>
+<script th:src="@{/js/core.js}"></script>
+<script th:src="@{/js/realgrid-helper.js}"></script>
+<th:block th:replace="${scripts}"/>
+</body>
+</html>
