@@ -36,6 +36,9 @@ $env:REALGRID_LICENSE = "your-realgrid-license-key"
 # Chạy kiểm thử & build
 mvn test
 mvn spring-boot:run -Dspring-boot.run.profiles=local
+# tat
+netstat -ano | findstr :8080
+taskkill /PID 3412 /F
 ```
 
 Mở trình duyệt tại `http://127.0.0.1:8080`.
